@@ -1,0 +1,67 @@
+name: MATRIX PS3 Recorder build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'Makefile'
+      - 'sfo.xml'
+      - 'pkgfiles/**'
+      - '.github/workflows/build-ps3.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake bison flex gcc g++ git libelf-dev \
+            make texinfo patch wget zlib1g-dev libtool libtool-bin bzip2 pkg-config \
+            libgmp-dev libncurses5-dev libssl-dev python3 imagemagick
+
+      - name: Build PS3DEV and PSL1GHT
+        run: |
+          git clone --depth 1 https://github.com/ps3dev/ps3dev.git "$RUNNER_TEMP/ps3dev-src"
+          cd "$RUNNER_TEMP/ps3dev-src"
+          chmod +x build-all.sh
+          sudo ./build-all.sh
+          echo "PS3DEV=/usr/local/ps3dev" >> "$GITHUB_ENV"
+          echo "PSL1GHT=/usr/local/ps3dev" >> "$GITHUB_ENV"
+          echo "/usr/local/ps3dev/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/ps3dev/ppu/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/ps3dev/spu/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare XMB assets
+        run: |
+          mkdir -p pkgfiles/USRDIR/assets
+          convert -background none assets/xmb/ICON0.svg -resize 320x176! pkgfiles/ICON0.PNG
+          convert -background none assets/xmb/PIC1.svg -resize 1920x1080! pkgfiles/PIC1.PNG
+          python3 tools/generate_signature.py
+          cp assets/audio/MATRIX_SIGNATURE.wav pkgfiles/USRDIR/assets/
+
+      - name: Build PKG
+        run: make pkg
+
+      - name: Verify package output
+        run: |
+          test -s matrix-recorder.pkg
+          file matrix-recorder.pkg
+          sha256sum matrix-recorder.pkg
+
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MATRIX-PS3-RECORDER-bootstrap
+          path: matrix-recorder.pkg
+          if-no-files-found: error
