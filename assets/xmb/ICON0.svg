@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="176" viewBox="0 0 320 176"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050a12"/><stop offset="1" stop-color="#10283d"/></linearGradient><linearGradient id="cyan"><stop stop-color="#00d9ff"/><stop offset="1" stop-color="#0874a8"/></linearGradient></defs><rect width="320" height="176" rx="8" fill="url(#bg)"/><circle cx="93" cy="87" r="62" fill="none" stroke="url(#cyan)" stroke-width="5"/><circle cx="93" cy="87" r="52" fill="none" stroke="#147da2" stroke-opacity=".55" stroke-width="2"/><path d="M53 119 126 47" stroke="#00d9ff" stroke-width="12" stroke-linecap="round"/><path d="m69 47 59 59" stroke="#ff3658" stroke-width="10" stroke-linecap="round"/><g font-family="Arial,sans-serif" font-weight="700"><text x="174" y="74" fill="#f4fbff" font-size="23">MATRIX</text><text x="176" y="101" fill="#00d9ff" font-size="15">RECORDER</text><text x="177" y="123" fill="#b6cad8" font-size="12">PS3 • CREATOR</text></g><path d="M175 137h112" stroke="#ff3658" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="176" viewBox="0 0 320 176">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#02050b"/><stop offset=".55" stop-color="#071a27"/><stop offset="1" stop-color="#102c42"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7df5ff"/><stop offset=".5" stop-color="#00c8ff"/><stop offset="1" stop-color="#08608c"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8298aa"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="320" height="176" rx="9" fill="url(#bg)"/>
+<g opacity=".22" fill="#18f27c" font-family="monospace" font-size="9"><text x="7" y="17">0101 1100 0110 1001</text><text x="8" y="30">1010 0011 1101 0100</text><text x="9" y="43">0110 1011 0010 1110</text><text x="230" y="16">1010 0110</text><text x="244" y="29">0101 1101</text></g>
+<rect x="5" y="5" width="310" height="166" rx="10" fill="none" stroke="url(#cyan)" stroke-width="2" opacity=".9"/>
+<circle cx="76" cy="77" r="56" fill="#030a12" stroke="url(#cyan)" stroke-width="4" filter="url(#glow)"/>
+<circle cx="76" cy="77" r="46" fill="none" stroke="#0b6b8e" stroke-width="1.5"/>
+<path d="M42 87 63 67 73 78 105 45" fill="none" stroke="#00d9ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 48 103 103" fill="none" stroke="#ff334f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="112" cy="43" r="7" fill="#ff263f" filter="url(#glow)"/>
+<g font-family="Arial,sans-serif" font-weight="700">
+ <text x="145" y="63" fill="url(#silver)" font-size="24" letter-spacing="1">MATRIX</text>
+ <text x="147" y="88" fill="#00d9ff" font-size="16" letter-spacing="1">PS3 RECORDER</text>
+ <text x="148" y="109" fill="#b9cbd8" font-size="10" letter-spacing="2">GAME CAPTURE SYSTEM</text>
+</g>
+<path d="M146 120H296" stroke="#ff334f" stroke-width="2"/>
+<circle cx="155" cy="139" r="6" fill="#ff253f" filter="url(#glow)"/>
+<text x="169" y="143" fill="#ff5367" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2">REC</text>
+<text x="222" y="143" fill="#6c9eb5" font-family="Arial,sans-serif" font-size="9" letter-spacing="1">CFW EDITION</text>
+</svg>
