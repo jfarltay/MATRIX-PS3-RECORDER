@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/**'
       - 'assets/**'
+      - 'tools/**'
       - 'Makefile'
       - 'sfo.xml'
       - 'pkgfiles/**'
@@ -15,55 +16,92 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: matrix-ps3-recorder-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    env:
+      PS3DEV: /usr/local/ps3dev
+      PSL1GHT: /usr/local/ps3dev
+      MAKEFLAGS: -j2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install host dependencies
+      - name: Install complete PS3DEV host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake bison flex gcc g++ git libelf-dev \
-            make texinfo patch wget zlib1g-dev libtool libtool-bin bzip2 pkg-config \
-            libgmp-dev libncurses-dev libssl-dev python3 imagemagick
+          sudo apt-get install -y \
+            autoconf automake bash bison bzip2 ca-certificates clang curl \
+            flex g++ gcc git libelf-dev libgmp3-dev libncurses-dev \
+            libssl-dev libtool libtool-bin make patch pkg-config \
+            python-is-python3 python3 python3-dev subversion tar texinfo \
+            wget xz-utils zlib1g-dev imagemagick
 
-      - name: Build PS3DEV and PSL1GHT
+      - name: Prepare PS3DEV directories
         run: |
-          export MAKEFLAGS="-j2"
-          export PS3DEV=/usr/local/ps3dev
-          export PSL1GHT="$PS3DEV"
           sudo mkdir -p "$PS3DEV"
           sudo chown -R "$USER":"$USER" "$PS3DEV"
+
+      - name: Cache PS3DEV toolchain
+        id: ps3dev-cache
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/ps3dev
+          key: ps3dev-ubuntu-24.04-${{ runner.arch }}-main-v2
+
+      - name: Build PS3DEV and PSL1GHT
+        if: steps.ps3dev-cache.outputs.cache-hit != 'true'
+        run: |
           git clone --depth 1 https://github.com/ps3dev/ps3dev.git "$RUNNER_TEMP/ps3dev-src"
           cd "$RUNNER_TEMP/ps3dev-src"
           chmod +x build-all.sh
           ./build-all.sh
+
+      - name: Verify complete PS3 toolchain
+        run: |
+          set -eux
           test -x "$PS3DEV/ppu/bin/ppu-gcc"
-          echo "PS3DEV=$PS3DEV" >> "$GITHUB_ENV"
-          echo "PSL1GHT=$PSL1GHT" >> "$GITHUB_ENV"
+          test -x "$PS3DEV/ppu/bin/ppu-g++"
+          test -x "$PS3DEV/spu/bin/spu-gcc"
+          test -x "$PS3DEV/bin/make_self_npdrm"
+          test -x "$PS3DEV/bin/package_finalize"
+          test -x "$PS3DEV/bin/sfo"
+          test -x "$PS3DEV/bin/pkg"
           echo "$PS3DEV/bin" >> "$GITHUB_PATH"
           echo "$PS3DEV/ppu/bin" >> "$GITHUB_PATH"
           echo "$PS3DEV/spu/bin" >> "$GITHUB_PATH"
+          ppu-gcc --version
+          ppu-g++ --version
 
       - name: Prepare XMB assets
         run: |
+          set -eux
           mkdir -p pkgfiles/USRDIR/assets
           convert -background none assets/xmb/ICON0.svg -resize 320x176! pkgfiles/ICON0.PNG
           convert -background none assets/xmb/PIC1.svg -resize 1920x1080! pkgfiles/PIC1.PNG
           python3 tools/generate_signature.py
+          test -s assets/audio/MATRIX_SIGNATURE.wav
           cp assets/audio/MATRIX_SIGNATURE.wav pkgfiles/USRDIR/assets/
+          file pkgfiles/ICON0.PNG pkgfiles/PIC1.PNG pkgfiles/USRDIR/assets/MATRIX_SIGNATURE.wav
 
-      - name: Build PKG
-        run: make pkg
+      - name: Build ELF, SELF and PKG
+        run: |
+          set -eux
+          make clean
+          make pkg
 
       - name: Verify package output
         run: |
+          set -eux
           test -s matrix-recorder.pkg
           file matrix-recorder.pkg
           sha256sum matrix-recorder.pkg
+          ls -lh matrix-recorder.pkg
 
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
@@ -71,3 +109,4 @@ jobs:
           name: MATRIX-PS3-RECORDER-bootstrap
           path: matrix-recorder.pkg
           if-no-files-found: error
+          retention-days: 14
