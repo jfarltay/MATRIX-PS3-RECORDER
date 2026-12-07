@@ -48,6 +48,8 @@ clean:
 	rm -rf $(BUILD) $(OUTPUT).elf $(OUTPUT).self $(OUTPUT).fake.self $(OUTPUT).pkg $(OUTPUT).gnpdrm.pkg
 pkg: $(BUILD) $(OUTPUT).pkg
 else
+.PHONY: all
+all: $(OUTPUT).elf
 DEPENDS := $(OFILES:.o=.d)
 -include $(DEPENDS)
 endif
