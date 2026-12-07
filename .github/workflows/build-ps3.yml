@@ -73,6 +73,7 @@ jobs:
           test -x "$PS3DEV/bin/sfo"
           test -x "$PS3DEV/bin/pkg"
           bash tools/check_ps3_toolchain.sh
+          export PATH="$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin:$PATH"
           echo "$PS3DEV/bin" >> "$GITHUB_PATH"
           echo "$PS3DEV/ppu/bin" >> "$GITHUB_PATH"
           echo "$PS3DEV/spu/bin" >> "$GITHUB_PATH"
