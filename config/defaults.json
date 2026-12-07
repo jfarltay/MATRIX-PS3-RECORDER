@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "language": "ar",
+  "recording": {
+    "backend": "auto",
+    "destination": "hdd",
+    "hdd_directory": "/dev_hdd0/VIDEO/MATRIX",
+    "usb_directory": "",
+    "audio_source": "game",
+    "video_profile": "backend_default",
+    "target_fps": 30,
+    "duration_limit_seconds": 0
+  },
+  "controls": {
+    "start_stop": "SELECT+R3",
+    "enabled": false,
+    "note": "Shortcut is disabled until the user confirms backend support and resolves conflicts."
+  },
+  "ui": {
+    "show_status_toast": true,
+    "show_elapsed_time": true
+  }
+}
