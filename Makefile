@@ -1,5 +1,6 @@
 # MATRIX PS3 RECORDER - PSL1GHT CEX package build
 .SUFFIXES:
+.NOTPARALLEL:
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
