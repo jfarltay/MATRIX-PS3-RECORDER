@@ -32,15 +32,20 @@ jobs:
 
       - name: Build PS3DEV and PSL1GHT
         run: |
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT="$PS3DEV"
+          sudo mkdir -p "$PS3DEV"
+          sudo chown -R "$USER":"$USER" "$PS3DEV"
           git clone --depth 1 https://github.com/ps3dev/ps3dev.git "$RUNNER_TEMP/ps3dev-src"
           cd "$RUNNER_TEMP/ps3dev-src"
           chmod +x build-all.sh
-          sudo ./build-all.sh
-          echo "PS3DEV=/usr/local/ps3dev" >> "$GITHUB_ENV"
-          echo "PSL1GHT=/usr/local/ps3dev" >> "$GITHUB_ENV"
-          echo "/usr/local/ps3dev/bin" >> "$GITHUB_PATH"
-          echo "/usr/local/ps3dev/ppu/bin" >> "$GITHUB_PATH"
-          echo "/usr/local/ps3dev/spu/bin" >> "$GITHUB_PATH"
+          ./build-all.sh
+          test -x "$PS3DEV/ppu/bin/ppu-gcc"
+          echo "PS3DEV=$PS3DEV" >> "$GITHUB_ENV"
+          echo "PSL1GHT=$PSL1GHT" >> "$GITHUB_ENV"
+          echo "$PS3DEV/bin" >> "$GITHUB_PATH"
+          echo "$PS3DEV/ppu/bin" >> "$GITHUB_PATH"
+          echo "$PS3DEV/spu/bin" >> "$GITHUB_PATH"
 
       - name: Prepare XMB assets
         run: |
