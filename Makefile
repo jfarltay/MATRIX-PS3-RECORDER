@@ -23,8 +23,8 @@ DATA :=
 INCLUDES := $(ROOT)/src/ps3 $(ROOT)/src/common
 PKGFILES := $(ROOT)/pkgfiles
 
-CFLAGS += -O2 -Wall -std=gnu99 -mcpu=cell $(MACHDEP)
-CXXFLAGS += -O2 -Wall -mcpu=cell $(MACHDEP)
+CFLAGS += -O2 -Wall -std=gnu99 -mcpu=cell $(MACHDEP) $(INCLUDE)
+CXXFLAGS += -O2 -Wall -mcpu=cell $(MACHDEP) $(INCLUDE)
 LIBS := -lio -lsysutil -lm
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
