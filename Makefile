@@ -1,3 +1,4 @@
+# MATRIX PS3 RECORDER - PSL1GHT CEX package build
 .SUFFIXES:
 
 ifeq ($(strip $(PSL1GHT)),)
@@ -8,7 +9,7 @@ TITLE := MATRIX PS3 RECORDER
 APPID := MXRC00001
 CONTENTID := UP0001-$(APPID)_00-0000000000000000
 ICON0 := $(CURDIR)/pkgfiles/ICON0.PNG
-SFOXML := $(PS3DEV)/bin/sfo.xml
+SFOXML := $(CURDIR)/sfo.xml
 
 include $(PSL1GHT)/ppu_rules
 
@@ -19,8 +20,9 @@ DATA :=
 INCLUDES := src/ps3 src/common
 PKGFILES := $(CURDIR)/pkgfiles
 
-CFLAGS += -O2 -Wall -std=gnu99 -mcpu=cell
-LIBS := -lio -lsysutil -llv2 -lm
+CFLAGS += -O2 -Wall -std=gnu99 -mcpu=cell $(MACHDEP)
+CXXFLAGS += -O2 -Wall -mcpu=cell $(MACHDEP)
+LIBS := -lio -lsysutil -lm
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 export OUTPUT := $(CURDIR)/$(TARGET)
@@ -30,10 +32,15 @@ export BUILDDIR := $(CURDIR)/$(BUILD)
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 CPPFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
 export OFILES := $(CPPFILES:.cpp=.o) $(CFILES:.c=.o)
+ifeq ($(strip $(CPPFILES)),)
 export LD := $(CC)
+else
+export LD := $(CXX)
+endif
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) $(LIBPSL1GHT_INC) -I$(CURDIR)/$(BUILD) -I$(PORTLIBS)/include
 export LIBPATHS := $(LIBPSL1GHT_LIB) -L$(PORTLIBS)/lib
-.PHONY: $(BUILD) clean pkg
+.PHONY: all clean pkg
+all: $(BUILD) $(OUTPUT).self
 $(BUILD):
 	@mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
@@ -42,6 +49,5 @@ clean:
 pkg: $(BUILD) $(OUTPUT).pkg
 else
 DEPENDS := $(OFILES:.o=.d)
-$(OUTPUT).elf: $(OFILES)
 -include $(DEPENDS)
 endif
