@@ -104,18 +104,30 @@ jobs:
           make clean
           make pkg
 
-      - name: Verify package output
+      # PSL1GHT's %.pkg rule creates the NPDRM package, copies it to
+      # *.gnpdrm.pkg, then runs package_finalize on that copy. The finalized
+      # file is the installable output; the original target is not.
+      - name: Select finalized NPDRM package
         run: |
           set -eux
-          test -s matrix-recorder.pkg
-          file matrix-recorder.pkg
-          sha256sum matrix-recorder.pkg
-          ls -lh matrix-recorder.pkg
+          test -s matrix-recorder.gnpdrm.pkg
+          cp matrix-recorder.gnpdrm.pkg MATRIX-PS3-RECORDER.pkg
+          test -s MATRIX-PS3-RECORDER.pkg
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("MATRIX-PS3-RECORDER.pkg")
+          b = p.read_bytes()
+          assert len(b) > 0x100, f"PKG unexpectedly small: {len(b)}"
+          assert b[:4] == bytes.fromhex("7f504b47"), f"Bad PKG magic: {b[:4].hex()}"
+          print(f"PKG header OK; bytes={len(b)}")
+          PY
+          sha256sum MATRIX-PS3-RECORDER.pkg
+          ls -lh MATRIX-PS3-RECORDER.pkg
 
-      - name: Upload PKG artifact
+      - name: Upload finalized PKG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MATRIX-PS3-RECORDER-bootstrap
-          path: matrix-recorder.pkg
+          name: MATRIX-PS3-RECORDER-CEX-finalized
+          path: MATRIX-PS3-RECORDER.pkg
           if-no-files-found: error
           retention-days: 14
