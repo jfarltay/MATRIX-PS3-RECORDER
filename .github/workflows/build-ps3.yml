@@ -32,6 +32,7 @@ jobs:
 
       - name: Build PS3DEV and PSL1GHT
         run: |
+          export MAKEFLAGS="-j2"
           export PS3DEV=/usr/local/ps3dev
           export PSL1GHT="$PS3DEV"
           sudo mkdir -p "$PS3DEV"
