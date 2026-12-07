@@ -35,3 +35,11 @@ A reproducible build requires a compatible PS3 homebrew toolchain/SDK and a real
 
 ## License
 License selection is pending. Do not redistribute third-party SDK components or binaries.
+
+
+## Bootstrap build added
+A PSL1GHT Makefile and GitHub Actions workflow now attempt a reproducible CEX homebrew package build. The first executable is deliberately a diagnostic bootstrap and exits; it is not yet the full graphical recorder application.
+
+Editable XMB artwork is in `assets/xmb/`. The build converts it into `ICON0.PNG` and `PIC1.PNG` package assets. An original 48 kHz WAV signature tone is generated and bundled under `USRDIR/assets`; it is an in-app source asset, not an XMB-native `SND0.AT3` track.
+
+**Recording is not implemented in this bootstrap.** The webMAN MOD adapter remains fail-closed. No video/audio capture, in-game PRX injection, quality/FPS mode, or CFW/HEN compatibility has been verified. The build workflow must pass and the resulting package must be tested on hardware before it can be called installable/reliable.
