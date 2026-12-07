@@ -52,15 +52,15 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /usr/local/ps3dev
-          key: ps3dev-ubuntu-24.04-${{ runner.arch }}-main-v2
+          key: ps3dev-ubuntu-24.04-${{ runner.arch }}-core-v3
 
-      - name: Build PS3DEV and PSL1GHT
+      - name: Build PS3DEV compiler toolchain and PSL1GHT (skip unused optional libraries)
         if: steps.ps3dev-cache.outputs.cache-hit != 'true'
         run: |
           git clone --depth 1 https://github.com/ps3dev/ps3dev.git "$RUNNER_TEMP/ps3dev-src"
           cd "$RUNNER_TEMP/ps3dev-src"
           chmod +x build-all.sh
-          ./build-all.sh
+          ./build-all.sh 1 2
 
       - name: Verify complete PS3 toolchain
         run: |
