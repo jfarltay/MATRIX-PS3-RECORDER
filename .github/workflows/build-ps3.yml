@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - name: Checkout
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y autoconf automake bison flex gcc g++ git libelf-dev \
             make texinfo patch wget zlib1g-dev libtool libtool-bin bzip2 pkg-config \
-            libgmp-dev libncurses5-dev libssl-dev python3 imagemagick
+            libgmp-dev libncurses-dev libssl-dev python3 imagemagick
 
       - name: Build PS3DEV and PSL1GHT
         run: |
